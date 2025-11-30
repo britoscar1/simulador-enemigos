@@ -38,7 +38,18 @@ class Simulacion:
         self.enemigos.append(enemigo)
 
     def ordenar_enemigos(self):
-        self.enemigos.sort(key=lambda e: e.prioridad, reverse=True)
+        # ALGORITMO DE ORDENAMIENTO: BURBUJA (Bubble Sort)
+        # Requisito academico: Ordenar manualmente por prioridad (Mayor a menor)
+        n = len(self.enemigos)
+        
+        for i in range(n):
+            for j in range(0, n - i - 1):
+                # Comparamos la prioridad del actual con el siguiente
+                # Si el actual tiene MENOS prioridad que el siguiente, los intercambiamos
+                # (Porque queremos orden descendente: 5, 4, 3...)
+                if self.enemigos[j].prioridad < self.enemigos[j+1].prioridad:
+                    # Intercambio (Swap)
+                    self.enemigos[j], self.enemigos[j+1] = self.enemigos[j+1], self.enemigos[j]
 
     def aplicar_estrategia_turno(self, riesgo_maximo=10):
         print(f"\n--- FASE DE SELECCION (Presupuesto: {riesgo_maximo}) ---")

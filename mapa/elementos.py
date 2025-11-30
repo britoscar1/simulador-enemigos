@@ -25,10 +25,8 @@ class Torreta:
         if not self.esta_viva():
             return
 
-        # 1. Obtener nodos vecinos
         nodos_vecinos = mapa.vecinos(self.posicion)
 
-        # 2. Detectar enemigos en esos nodos
         enemigos_en_rango = []
         for enemigo in lista_enemigos:
             if enemigo.vida > 0 and enemigo.posicion in nodos_vecinos:
@@ -37,11 +35,14 @@ class Torreta:
         if not enemigos_en_rango:
             return 
 
-        # 3. Seleccion de Objetivo: PRIORIDAD ALTA PRIMERO
-        enemigos_en_rango.sort(key=lambda e: e.prioridad, reverse=True)
+        # ALGORITMO DE ORDENAMIENTO MANUAL (Seleccion simple)
+        # Buscamos cual de los enemigos en rango tiene la mayor prioridad
         objetivo = enemigos_en_rango[0]
+        
+        for enemigo in enemigos_en_rango:
+            if enemigo.prioridad > objetivo.prioridad:
+                objetivo = enemigo
 
-        # 4. Disparar
         print(f"   [!] {self.nombre} detecta amenaza y dispara a {objetivo.nombre} (-{self.danio} HP)")
         objetivo.vida -= self.danio
         
