@@ -3,7 +3,7 @@ class Enemigo:
         "atacante": "agresivo",
         "tanque": "defensivo",
         "soporte": "apoyo",
-        "explorador": "rápido"
+        "explorador": "rapido"
     }
 
     def __init__(self, nombre: str, rol: str, posicion: int, vida: int = 100, prioridad: int = 1, danio: int = 10, velocidad: int = 1):
@@ -17,9 +17,9 @@ class Enemigo:
         self.comportamiento = self.COMPORTAMIENTOS.get(self.rol, "desconocido")
 
     def obtener_datos_estrategia(self):
-        # Datos para Programación Dinámica (Knapsack)
+        # AJUSTE TACTICO: Aumentamos el valor del Golem para que la IA lo elija
         if "P.E.K.K.A" in self.nombre: return 4, 80
-        elif "Golem" in self.nombre: return 5, 20
+        elif "Golem" in self.nombre: return 5, 90  # Valor aumentado (es vital)
         elif "Mago" in self.nombre: return 3, 60
         elif "Duende" in self.nombre: return 1, 10
         elif "Arquera" in self.nombre: return 2, 30
@@ -29,38 +29,35 @@ class Enemigo:
         if modo_ataque:
             self.rol = "atacante"
             self.comportamiento = "FURIA"
-            self.danio += 5 # Bono de daño
+            self.danio += 5 
         else:
             self.rol = "defensor"
             self.comportamiento = "RESERVA"
 
-    def mover_hacia(self, destino: int, mapa, ocupados):
-        # Si ya estoy en el destino, no hago nada
+    def mover_hacia(self, destino: int, mapa, ocupados_inmediatos, obstaculos_ruta):
         if self.posicion == destino:
             return
 
-        ruta = mapa.ruta_mas_corta(self.posicion, destino)
+        ruta = mapa.ruta_mas_corta(self.posicion, destino, obstaculos=obstaculos_ruta)
+
         if ruta is None:
+            print(f"   [!] {self.nombre} esta ENCERRADO, no encuentra camino.")
             return
         
-        # Calcular pasos
         pasos = min(self.velocidad, len(ruta) - 1)
         nodo_objetivo = ruta[pasos]
 
-        # --- LÓGICA DE COLISIÓN ---
-        # Si el nodo adonde voy está ocupado por otro enemigo (y no es la base)
-        if nodo_objetivo in ocupados and nodo_objetivo != destino:
-            print(f"   [!] {self.nombre} intenta moverse al nodo {nodo_objetivo} pero está BLOQUEADO.")
-            return # Se queda quieto este turno
+        if nodo_objetivo in ocupados_inmediatos and nodo_objetivo != destino:
+            print(f"   [!] {self.nombre} espera paso en {nodo_objetivo}...")
+            return 
 
         self.posicion = nodo_objetivo
 
     def atacar_base(self):
-        print(f"   [⚔️] ¡{self.nombre} ATACA LA BASE! (-{self.danio} HP)")
+        print(f"   [!] {self.nombre} ATACA LA BASE (-{self.danio} HP)")
         return self.danio
 
     def decidir_accion(self, mapa, destino_base):
-        # Si estoy en modo reserva (defensa), no me muevo
         if self.rol == "defensor":
             return "esperar"
         return "mover_atacar"

@@ -4,35 +4,19 @@ from simulacion.simulacion import Simulacion
 
 def main():
     mapa = Mapa.mapa_demo()
-    
-    # CAMBIO 1: Ponemos la base en el nodo 19 (esquina opuesta) para verlos caminar
-    sim = Simulacion(mapa, objetivo_base=19)
+    # Base en esquina opuesta (Fila 4, Col 7 = Nodo 39)
+    sim = Simulacion(mapa, objetivo_base=39)
 
-    # CAMBIO 2: Posiciones iniciales lejos de la base (zona superior izquierda)
-    # P.E.K.K.A (Tanque lento)
-    sim.agregar_enemigo(Enemigo("P.E.K.K.A", "tanque", 0, prioridad=1, velocidad=1)) 
-    
-    # Mago (Atacante medio)
-    sim.agregar_enemigo(Enemigo("Mago de Fuego", "atacante", 1, prioridad=3, velocidad=2))
-    
-    # Mago Hielo (Soporte)
-    sim.agregar_enemigo(Enemigo("Mago de Hielo", "soporte", 5, prioridad=3, velocidad=2))
-    
-    # Golem (Tanque lento)
-    sim.agregar_enemigo(Enemigo("Golem", "tanque", 6, prioridad=2, velocidad=1))
-    
-    # Duende (Explorador rápido)
-    sim.agregar_enemigo(Enemigo("Duende", "explorador", 2, prioridad=1, velocidad=3))
+    # POSICIONES INICIALES: Columna 0 (Multiplos de 8)
+    sim.agregar_enemigo(Enemigo("Golem", "tanque", 0, vida=300, prioridad=5, danio=20, velocidad=1))
+    sim.agregar_enemigo(Enemigo("P.E.K.K.A", "atacante", 8, vida=120, prioridad=4, danio=80, velocidad=1))
+    sim.agregar_enemigo(Enemigo("Mago", "atacante", 16, vida=80, prioridad=3, danio=60, velocidad=2))
+    sim.agregar_enemigo(Enemigo("Arquera", "atacante", 24, vida=60, prioridad=2, danio=30, velocidad=2))
+    sim.agregar_enemigo(Enemigo("Duende", "explorador", 32, vida=40, prioridad=1, danio=15, velocidad=3))
 
-    # CAMBIO 3: Usar el nombre correcto del método que creaste en simulacion.py
-    # Riesgo 7 permite meter al P.E.K.K.A (4) + Mago (3) = 7 exactos.
-    sim.aplicar_estrategia_turno(riesgo_maximo=7)
-    
-    # Mostramos el mapa inicial
+    sim.aplicar_estrategia_turno(riesgo_maximo=12)
     sim.mostrar_mapa_visual()
-
-    # Ejecutamos 5 turnos para darles tiempo de llegar
-    sim.simular(5)
+    sim.simular(20)
 
 if __name__ == "__main__":
     main()

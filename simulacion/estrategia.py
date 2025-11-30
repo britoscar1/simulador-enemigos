@@ -2,14 +2,8 @@ class Estrategia:
     @staticmethod
     def optimizar_ataque(enemigos, capacidad_riesgo):
         """
-        Aplica Programación Dinámica (Problema de la Mochila 0/1).
-        
-        Args:
-            enemigos: Lista de objetos Enemigo.
-            capacidad_riesgo: Entero (presupuesto máximo de riesgo).
-            
-        Returns:
-            list: Lista de INDICES de los enemigos seleccionados para atacar.
+        Aplica Programacion Dinamica (Problema de la Mochila 0/1).
+        Retorna indices de los enemigos seleccionados.
         """
         n = len(enemigos)
         pesos = []
@@ -21,8 +15,7 @@ class Estrategia:
             pesos.append(p)
             valores.append(v)
 
-        # 2. Crear Tabla DP (n+1 filas, capacidad+1 columnas)
-        # Inicializamos con ceros
+        # 2. Crear Tabla DP
         dp = [[0 for _ in range(capacidad_riesgo + 1)] for _ in range(n + 1)]
 
         # 3. Llenar la tabla
@@ -32,22 +25,20 @@ class Estrategia:
 
             for w in range(capacidad_riesgo + 1):
                 if peso_item <= w:
-                    # Max entre: (No incluirlo) vs (Incluirlo + espacio restante)
                     opcion_no = dp[i-1][w]
                     opcion_si = valor_item + dp[i-1][w - peso_item]
                     dp[i][w] = max(opcion_no, opcion_si)
                 else:
-                    # No cabe, heredamos el valor anterior
                     dp[i][w] = dp[i-1][w]
 
-        # 4. Recuperar la selección (Backtracking)
+        # 4. Recuperar la seleccion
         seleccionados_indices = []
         w_actual = capacidad_riesgo
         
         for i in range(n, 0, -1):
-            # Si el valor es diferente al de la fila de arriba, fue seleccionado
+            # Si el valor cambio respecto a la fila superior, fue seleccionado
             if dp[i][w_actual] != dp[i-1][w_actual]:
-                seleccionados_indices.append(i-1) # Guardamos índice real (0-based)
-                w_actual -= pesos[i-1] # Restamos el peso usado
+                seleccionados_indices.append(i-1)
+                w_actual -= pesos[i-1]
 
         return seleccionados_indices
